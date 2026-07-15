@@ -1,0 +1,42 @@
+﻿version: '3.8'
+
+services:
+  oracle-db:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: oracle-xe
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: oraclepw123
+      APP_USER: bookuser
+      APP_USER_PASSWORD: bookpw123
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    networks:
+      - rdbms-net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  spring-app:
+    build: ./app
+    container_name: spring-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@oracle-db:1521/XEPDB1
+      SPRING_DATASOURCE_USERNAME: bookuser
+      SPRING_DATASOURCE_PASSWORD: bookpw123
+    networks:
+      - rdbms-net
+
+networks:
+  rdbms-net:
+
+volumes:
+  oracle-data:

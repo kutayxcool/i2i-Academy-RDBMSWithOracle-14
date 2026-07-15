@@ -1,0 +1,35 @@
+CREATE TABLE authors (
+    id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR2(200) NOT NULL
+);
+
+CREATE TABLE publishers (
+    id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR2(200) NOT NULL
+);
+
+CREATE TABLE books (
+    id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title VARCHAR2(300) NOT NULL,
+    author_id NUMBER NOT NULL,
+    publisher_id NUMBER NOT NULL,
+    CONSTRAINT fk_books_author FOREIGN KEY (author_id) REFERENCES authors(id),
+    CONSTRAINT fk_books_publisher FOREIGN KEY (publisher_id) REFERENCES publishers(id)
+);
+
+CREATE TABLE audit_logs (
+    id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    table_name VARCHAR2(100),
+    action VARCHAR2(50),
+    db_user VARCHAR2(100),
+    log_time TIMESTAMP DEFAULT SYSTIMESTAMP
+);
+
+CREATE OR REPLACE TRIGGER trg_books_audit
+AFTER INSERT ON books
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_logs (table_name, action, db_user, log_time)
+    VALUES ('BOOKS', 'INSERT', USER, SYSTIMESTAMP);
+END;
+/
